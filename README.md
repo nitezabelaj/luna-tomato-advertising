@@ -11,12 +11,12 @@ Projekt semestral për lëndën Dizajni dhe Analiza e Algoritmeve (DAA), i bazua
 | Baseline: një anije DRO për çdo pllakë 10-pikëshe | 126 | 0.0000 | e vlefshme |
 | Lakmitar (greedy) + heqje e anijeve të tepërta | 34 | 0.0443 | e vlefshme |
 | ILP (HiGHS, 300 s), ekzekutimi i parë në Kaggle | 32 | 0.0428 | e vlefshme (vlerësuar me `udp.fitness` në Kaggle; skedari nuk u ruajt) |
-| **ILP (HiGHS, 300 s), zgjidhja e ruajtur** | **31** | **0.0443** | **e vlefshme; `solutions/ilp_x.npy`, kontrollohet me `python verifiko.py`** |
+| **ILP (HiGHS, 300 s), zgjidhja e ruajtur** | **31** | **0.0443** | **e vlefshme; `solutions/ilp_x.npy`, kontrollohet me `python verifikimi/verifiko.py`** |
 | Kufiri i poshtëm (relaksimi LP / HiGHS) | ≥ 29 | — | vlen vetëm brenda kandidatëve (shih [§7](#7-kufizime-dhe-vërejtje-të-ndershme)) |
 
-Nga baseline-i (126) te zgjidhja e ruajtur ILP (**31 anije**) flota zvogëlohet me rreth **75%**. Të gjitha zgjidhjet vlerësohen me `udp.fitness` të kodit zyrtar të ESA-s, dhe ato në `solutions/` kontrollohen me `python verifiko.py`. Ekzekutimi i parë i ILP-së në Kaggle gjeti 32 anije, një tjetër 31 (HiGHS nuk është deterministik, shih [§5.4](#54-ilp-32-anije-në-kaggle-31-në-ekzekutimin-e-dytë)). Asnjëra nuk është minimum i provuar: kufiri i poshtëm është 29, pra mbetet një hendek prej 2 anijesh. Për krahasim, në renditjen zyrtare të ESA-s (problemi *Tie-breaker*) vendi i 3 ka 34 anije.
+Nga baseline-i (126) te zgjidhja e ruajtur ILP (**31 anije**) flota zvogëlohet me rreth **75%**. Të gjitha zgjidhjet vlerësohen me `udp.fitness` të kodit zyrtar të ESA-s, dhe ato në `solutions/` kontrollohen me `python verifikimi/verifiko.py`. Ekzekutimi i parë i ILP-së në Kaggle gjeti 32 anije, një tjetër 31 (HiGHS nuk është deterministik, shih [§5.4](#54-ilp-32-anije-në-kaggle-31-në-ekzekutimin-e-dytë)). Asnjëra nuk është minimum i provuar: kufiri i poshtëm është 29, pra mbetet një hendek prej 2 anijesh. Për krahasim, në renditjen zyrtare të ESA-s (problemi *Tie-breaker*) vendi i 3 ka 34 anije.
 
-![Rindërtimi me 34 anije](fig1_sinjali.png)
+![Rindërtimi me 34 anije](figurat/fig1_sinjali.png)
 
 ## Përmbajtja
 
@@ -41,15 +41,17 @@ conda env create -f environment.yml      # krijon mjedisin "luna" (python 3.12, 
 conda activate luna
 # nëse mjedisi "luna" ekziston që më parë:  conda install scipy
 
-python kontrolli_atributeve.py     # kontrollon atributet e UDP-së me përshkrimin e ESA-s
-python verifiko.py                 # vlerëson me udp.fitness çdo zgjidhje në solutions/ (126 / 34 / 31)
-python run_udp.py                  # provë e parë: zgjidhje e rastësishme + koha e një fitness-i
-python baseline.py                 # baseline me pllaka DRO        -> 126 anije
-python kerkimi.py                  # lakmitar + heqje              -> 34 anije
-python eksperimente.py             # eksperimentet E1/E2           -> rezultatet_riprodhim.csv
-python ilp_kerkimi.py 120 33 300   # ILP: tolerancë 120, kufi 33 anije, 300 s  (rreth 1–1.5 GB RAM)
-                                   #   -> solutions/ilp_x_riprodhim.npy (nuk e mbishkruan ilp_x.npy)
+python verifikimi/kontrolli_atributeve.py   # kontrollon atributet e UDP-së me përshkrimin e ESA-s
+python verifikimi/verifiko.py               # vlerëson me udp.fitness çdo zgjidhje në solutions/ (126 / 34 / 31)
+python verifikimi/run_udp.py                # provë e parë: zgjidhje e rastësishme + koha e një fitness-i
+python algoritmet/baseline.py               # baseline me pllaka DRO        -> 126 anije
+python algoritmet/kerkimi.py                # lakmitar + heqje              -> 34 anije
+python algoritmet/eksperimente.py           # eksperimentet E1/E2           -> rezultatet/rezultatet_riprodhim.csv
+python algoritmet/ilp_kerkimi.py 120 33 300 # ILP: tolerancë 120, kufi 33 anije, 300 s  (rreth 1–1.5 GB RAM)
+                                            #   -> solutions/ilp_x_riprodhim.npy (nuk e mbishkruan ilp_x.npy)
 ```
+
+Komandat ekzekutohen nga dosja kryesore e projektit (ku është README.md); çdo skript e gjen vetë dosjen kryesore, pra punon edhe nëse thirret nga një dosje tjetër.
 
 **Optimizimi i rëndë (kandidatët, eksperimentet, ILP) u ekzekutua në Kaggle**, sipas udhëzimit të profesorit; kompjuteri lokal përdoret për zhvillim dhe verifikim. Në një notebook Kaggle (me internet të aktivizuar) hapat janë: `pip install heyoka`, `git clone` i këtij repo-je, pastaj komandat e mësipërme. Kujdes: sesionet e Kaggle fshijnë skedarët kur mbyllen — ruani daljet me *Quick Save* dhe shkarkojini përpara se të mbyllni sesionin.
 
@@ -112,7 +114,7 @@ Një `x` i tërhequr uniformisht nga kufijtë (seed 42) jep **1934 anije dhe MSE
 ### 3.2 Baseline me pllaka DRO — `baseline.py`
 Çdo puls ndahet në pllaka 10-pikëshe (126 gjithsej). Për çdo pllakë gjenden orbitat DRO që, me një fazë të përshtatshme, vendosin dritaren pikërisht mbi të pa prekur asnjë mostër "0". Pllakat caktohen sipas parimit *më e kufizuara e para* (ato me më pak orbita të mundshme), duke respektuar 5 anije/orbitë. Rezultat: **126 anije, MSE = 0** — një anije për pllakë, pra pa kursim.
 
-![Baseline me 126 anije](fig_baseline.png)
+![Baseline me 126 anije](figurat/fig_baseline.png)
 
 ### 3.3 Gjenerimi i kandidatëve — `kandidatet.py`
 Për çdo orbitë dhe çdo pllakë llogaritet faza që e vendos dritaren 1 në qendër të pllakës; për Lyapunov/Axial llogariten edhe fazat që e vendosin dritaren 2 aty (deri në 7 vlera për pllakë, sepse në kodin zyrtar faza hyn në qendrën e dritares 2 pa pjesëtim me `2π`). Mbahen vetëm kandidatët me **zero pika false** dhe mbulim ≥ 15 pika. Maskat ruhen të paketuara me `np.packbits`.
@@ -146,7 +148,7 @@ Modeli i §2 zgjidhet me `scipy.optimize.milp` (zgjidhësi HiGHS): 74.611 variab
 
 Relaksimi linear (pa kushtin e plotësisë) jep **28.194**, pra çdo zgjidhje e plotë ka **të paktën 29 anije** brenda kësaj bashkësie kandidatësh. Pas 300 s HiGHS jep status *time limit* (jo optimalitet i provuar), me kufi të poshtëm 29.0.
 
-![Krahasimi i algoritmeve](fig3_algoritmet.png)
+![Krahasimi i algoritmeve](figurat/fig3_algoritmet.png)
 
 ## 4. Analiza e kompleksitetit
 
@@ -170,7 +172,7 @@ Shënime: `S = 2710` mostra, `C = 74.611` kandidatë, `k` numri i anijeve të zg
 
 Dritaret e anijeve të zgjidhjes lakmitare. Çdo rresht është një anije; rrjeta gri tregon ku sinjali i synuar është 1. Çdo dritare bie brenda një pulsi (zero pika false):
 
-![Dritaret e 34 anijeve](fig2_anijet.png)
+![Dritaret e 34 anijeve](figurat/fig2_anijet.png)
 
 ### 5.2 Eksperimenti E1 — ndikimi i tolerancës
 
@@ -185,7 +187,7 @@ Të gjitha familjet (74.611 kandidatë); ndryshon vetëm numri i gabimeve të le
 
 ESA lejon deri në 135 gabime, por `max_err = 135` lë vetëm 0.0002 hapësirë nën kufirin 0.05, ndërsa sfida këshillon ta mbajmë një hapësirë sigurie (*"keep feasibility margin"*). Prandaj rezultati kryesor përdor 120 gabime.
 
-![Toleranca kundrejt numrit të anijeve](fig4_toleranca.png)
+![Toleranca kundrejt numrit të anijeve](figurat/fig4_toleranca.png)
 
 ### 5.3 Eksperimenti E2 — ndikimi i familjes
 
@@ -201,7 +203,7 @@ ESA lejon deri në 135 gabime, por `max_err = 135` lë vetëm 0.0002 hapësirë 
 
 Lyapunov është familja më e fortë më vete (36). Shtimi i Axial nuk e përmirëson lakmitarin (34 = 34, zgjidhja ka 0 anije Axial), por ILP-ja përdor 2 anije Axial në zgjidhjen me 31 anije, pra lakmitari e humb disa kombinime. Nuk e kemi analizuar pse Axial funksionon më keq vetëm.
 
-![Anije sipas familjes](fig5_familjet.png)
+![Anije sipas familjes](figurat/fig5_familjet.png)
 
 ### 5.4 ILP: 32 anije në Kaggle, 31 në ekzekutimin e dytë
 
@@ -214,11 +216,11 @@ Lyapunov është familja më e fortë më vete (36). Shtimi i Axial nuk e përmi
 | 3 | Linux, 2 vCPU (Python 3.13) | E = 120, K ≤ 30, 600 s | asnjë zgjidhje brenda kohës | 29.0 |
 | 4 | Linux, 2 vCPU (Python 3.13) | E = 135, K ≤ 30, 400 s | asnjë zgjidhje brenda kohës | — |
 
-HiGHS nuk është deterministik ndërmjet makinave dhe numrit të fijeve, prandaj dy ekzekutime me të njëjtat parametra dhanë 32 dhe 31. Të dyja janë zgjidhje të vlefshme sipas `udp.fitness`. Zgjidhja e ekzekutimit të dytë ruhet te `solutions/ilp_x.npy` dhe `solutions/ilp_cifte.json` (çiftet `[orbita, faza]`) dhe mund të kontrollohet me `python verifiko.py`: **31 anije (1 DRO + 28 Lyapunov + 2 Axial), 25 orbita të ndryshme, MSE = 0.0443 (120 gabime)**. Fotot më poshtë i përkasin kësaj zgjidhjeje. Ekzekutimi 3 kërkonte shprehimisht ≤ 30 anije dhe nuk gjeti asnjë zgjidhje në 600 s; kjo **nuk provon** se 30 është e pamundur, vetëm se nuk u gjet me këtë kohë. Edhe me tolerancën maksimale të ESA-s (ekzekutimi 4, E = 135) nuk u gjet zgjidhje me ≤ 30 anije, pra kufizimi kryesor nuk është toleranca 120, por bashkësia e kandidatëve (zero pika false, faza në qendër të pllakave; shih §7).
+HiGHS nuk është deterministik ndërmjet makinave dhe numrit të fijeve, prandaj dy ekzekutime me të njëjtat parametra dhanë 32 dhe 31. Të dyja janë zgjidhje të vlefshme sipas `udp.fitness`. Zgjidhja e ekzekutimit të dytë ruhet te `solutions/ilp_x.npy` dhe `solutions/ilp_cifte.json` (çiftet `[orbita, faza]`) dhe mund të kontrollohet me `python verifikimi/verifiko.py`: **31 anije (1 DRO + 28 Lyapunov + 2 Axial), 25 orbita të ndryshme, MSE = 0.0443 (120 gabime)**. Fotot më poshtë i përkasin kësaj zgjidhjeje. Ekzekutimi 3 kërkonte shprehimisht ≤ 30 anije dhe nuk gjeti asnjë zgjidhje në 600 s; kjo **nuk provon** se 30 është e pamundur, vetëm se nuk u gjet me këtë kohë. Edhe me tolerancën maksimale të ESA-s (ekzekutimi 4, E = 135) nuk u gjet zgjidhje me ≤ 30 anije, pra kufizimi kryesor nuk është toleranca 120, por bashkësia e kandidatëve (zero pika false, faza në qendër të pllakave; shih §7).
 
-![Rindërtimi me ILP (ekzekutimi i dytë, 31 anije)](fig_ilp.png)
+![Rindërtimi me ILP (ekzekutimi i dytë, 31 anije)](figurat/fig_ilp.png)
 
-![Dritaret e anijeve të ILP-së (ekzekutimi i dytë, 31 anije)](fig_ilp_anijet.png)
+![Dritaret e anijeve të ILP-së (ekzekutimi i dytë, 31 anije)](figurat/fig_ilp_anijet.png)
 
 ## 6. Verifikimi dhe riprodhueshmëria
 
@@ -227,14 +229,15 @@ HiGHS nuk është deterministik ndërmjet makinave dhe numrit të fijeve, pranda
 | Atributet e UDP: 27.8511 ditë, gjerësia 0.1036, 2710 mostra, 1260 njësha, 188/291/300 orbita | laptop (`kontrolli_atributeve.py`, Windows, Python 3.12); Linux (kontroll i drejtpërdrejtë i vlerave kryesore) | përputhen me përshkrimin e ESA |
 | `solutions/baseline_x.npy` | laptop, Linux | 126 anije, MSE 0.0 |
 | `solutions/kerkimi_x.npy` | laptop, Kaggle, Linux | 34 anije, MSE 0.04428044280442804 (identik) |
-| 8 rreshtat e `rezultatet.csv` (E1, E2) | Kaggle; rikrijuar me `eksperimente.py` në Linux | të njëjtat `kandidate`, `anije`, `mse` (ndryshojnë vetëm kohët) |
+| 8 rreshtat e `rezultatet/rezultatet.csv` (E1, E2) | Kaggle; rikrijuar me `eksperimente.py` në Linux | të njëjtat `kandidate`, `anije`, `mse` (ndryshojnë vetëm kohët) |
 | ILP me 32 anije | Kaggle | `udp.fitness`: 32 anije, MSE 0.0428 (skedari nuk ruhet në repo) |
 | `solutions/ilp_x.npy` dhe rindërtimi nga `ilp_cifte.json` (ekzekutimi i dytë) | Linux | 31 anije, MSE 0.04428044280442804 (të dyja) |
-| `python verifiko.py` (të gjitha zgjidhjet, me `assert`) | Linux | 126 / 34 / 31 anije, të gjitha me MSE ≤ 0.05 |
+| `python verifikimi/verifiko.py` (të gjitha zgjidhjet, me `assert`) | Linux | 126 / 34 / 31 anije, të gjitha me MSE ≤ 0.05 |
+| `python verifikimi/verifiko.py` (të gjitha zgjidhjet, me `assert`) | laptop (Windows, Python 3.12, `heyoka` i vërtetë) | 126 / 34 / 31 anije, të gjitha të vlefshme |
 | `kerkimi.py` pas ndarjes së kodit në `kandidatet.py` | Linux | `kerkimi_x.npy` identik bajt për bajt me versionin e mëparshëm |
-| `ilp_kerkimi.py 120 33 180` | Linux | relaksimi LP 28.194 (≥ 29), 31 anije, MSE 0.0443 |
+| `algoritmet/ilp_kerkimi.py 120 33 180` | Linux | relaksimi LP 28.194 (≥ 29), 31 anije, MSE 0.0443 |
 
-`python verifiko.py` i vlerëson të gjitha zgjidhjet në `solutions/`. Në mjedisin Linux `heyoka` nuk ishte i instaluar, prandaj kodi zyrtar u ngarkua duke zëvendësuar vetëm metodën `_create_ta` (që kthen `TU` dhe `LU`, të llogaritura nga të njëjtat konstante); `fitness`, matrica e okultimit dhe dritaret mbeten të pandryshuara dhe nuk përdorin integruesin. Vlerat e kontrolluara (27.8511 ditë, 2710 mostra, 1260 njësha, 126 / 0.0 dhe 34 / 0.04428 për dy zgjidhjet e ruajtura) përputhen me ato të laptopit dhe të Kaggle.
+`python verifikimi/verifiko.py` i vlerëson të gjitha zgjidhjet në `solutions/`. Në mjedisin Linux `heyoka` nuk ishte i instaluar, prandaj kodi zyrtar u ngarkua duke zëvendësuar vetëm metodën `_create_ta` (që kthen `TU` dhe `LU`, të llogaritura nga të njëjtat konstante); `fitness`, matrica e okultimit dhe dritaret mbeten të pandryshuara dhe nuk përdorin integruesin. Vlerat e kontrolluara (27.8511 ditë, 2710 mostra, 1260 njësha, 126 / 0.0 dhe 34 / 0.04428 për dy zgjidhjet e ruajtura) përputhen me ato të laptopit dhe të Kaggle.
 
 ## 7. Kufizime dhe vërejtje të ndershme
 
@@ -249,27 +252,31 @@ HiGHS nuk është deterministik ndërmjet makinave dhe numrit të fijeve, pranda
 
 ```text
 luna-tomato-advertising/
-├── esa_code/
-│   └── lta_udp.py              # kodi zyrtar i ESA (UDP celestial_morse_code), i pandryshuar
-├── data/spoc4/cmc/             # db_dro.txt, db_lyap.txt, db_axial.txt (baza e orbitave)
-├── fig1_sinjali.png ... fig_ilp_anijet.png   # 8 figurat e këtij README
-├── solutions/                  # baseline_x.npy, kerkimi_x.npy, ilp_x.npy, ilp_cifte.json
-├── kandidatet.py               # biblioteka: pllakat, kandidatët, lakmitari, heqja e tepërtave
-├── baseline.py                 # baseline me pllaka DRO (126 anije)
-├── kerkimi.py                  # lakmitar + heqje (34 anije)
-├── eksperimente.py             # eksperimentet E1/E2 -> rezultatet_riprodhim.csv
-├── ilp_kerkimi.py              # ILP me HiGHS (31 anije, LB 29; 32 në ekzekutimin e parë në Kaggle)
-├── verifiko.py                 # vlerëson solutions/*.npy me udp.fitness (me assert)
-├── run_udp.py                  # prova e parë e UDP (zgjidhje e rastësishme)
-├── analiza.py                  # statistika të sinjalit dhe periudhave
-├── kontrolli_atributeve.py     # krahason atributet e UDP me përshkrimin e ESA (me assert)
-├── readme_helpers.py           # kontrolli i konvertimit të periudhës
-├── main.py, morse_utils.py     # hapi i parë: kodimi Morse ("SOS") dhe vizualizimi i sinjalit
-├── baseline.png, kerkimi.png   # figurat e para të krijuara nga baseline.py dhe kerkimi.py
-├── rezultatet.csv              # rezultatet E1/E2 nga Kaggle
-├── environment.yml             # mjedisi conda "luna"
+├── README.md
+├── environment.yml               # mjedisi conda "luna" (python 3.12, heyoka, numpy, scipy, matplotlib)
 ├── requirements.txt
-└── README.md
+├── esa_code/
+│   └── lta_udp.py                # kodi zyrtar i ESA (UDP celestial_morse_code), i pandryshuar
+├── data/spoc4/cmc/               # db_dro.txt, db_lyap.txt, db_axial.txt (baza e orbitave)
+├── algoritmet/
+│   ├── kandidatet.py             # biblioteka: pllakat, kandidatët, lakmitari, heqja e tepërtave
+│   ├── baseline.py               # baseline me pllaka DRO (126 anije)
+│   ├── kerkimi.py                # lakmitar + heqje (34 anije)
+│   ├── ilp_kerkimi.py            # ILP me HiGHS (31 anije, LB 29; 32 në ekzekutimin e parë në Kaggle)
+│   └── eksperimente.py           # eksperimentet E1/E2
+├── verifikimi/
+│   ├── verifiko.py               # vlerëson solutions/*.npy me udp.fitness (me assert)
+│   ├── kontrolli_atributeve.py   # krahason atributet e UDP me përshkrimin e ESA (me assert)
+│   ├── run_udp.py                # prova e parë e UDP (zgjidhje e rastësishme)
+│   ├── analiza.py                # statistika të sinjalit dhe periudhave
+│   └── readme_helpers.py         # kontrolli i konvertimit të periudhës
+├── fillimi/
+│   ├── main.py                   # hapi i parë: kodimi Morse ("SOS") dhe vizualizimi i sinjalit
+│   └── morse_utils.py
+├── solutions/                    # baseline_x.npy, kerkimi_x.npy, ilp_x.npy, ilp_cifte.json
+├── rezultatet/
+│   └── rezultatet.csv            # rezultatet E1/E2 nga Kaggle
+└── figurat/                      # 8 figurat e këtij README + baseline.png, kerkimi.png
 ```
 
 ## 9. Përfundimi

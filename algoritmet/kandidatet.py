@@ -1,6 +1,6 @@
 """Biblioteka e përbashkët: pllakat, kandidatët (orbitë, fazë), lakmitari dhe heqja e tepërtave.
 
-Përdoret nga kerkimi.py, eksperimente.py dhe ilp_kerkimi.py.
+Përdoret nga kerkimi.py, eksperimente.py dhe ilp_kerkimi.py (në të njëjtën dosje).
 """
 import time
 import numpy as np

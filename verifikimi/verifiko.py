@@ -1,12 +1,20 @@
 """Vlerëson me udp.fitness (kodi zyrtar i ESA-s) çdo zgjidhje në solutions/.
 
-Ekzekutimi:  python verifiko.py
+Ekzekutimi:  python verifikimi/verifiko.py
 Kontrollon se çdo zgjidhje ka gjatësinë e duhur, <= 5 anije për orbitë, MSE <= 0.05
 dhe numrin e pritur të anijeve. Dështon me AssertionError nëse diçka nuk përputhet.
 """
+import os
+import sys
+from pathlib import Path
+
+# dosja kryesore e projektit: skripti punon nga çdo dosje (p.sh. python algoritmet/kerkimi.py)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
 import glob
 import json
-import os
 import numpy as np
 from esa_code.lta_udp import udp
 

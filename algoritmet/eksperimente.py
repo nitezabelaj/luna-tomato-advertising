@@ -1,9 +1,15 @@
 """Eksperimentet E1 (toleranca) dhe E2 (familjet e orbitave) me lakmitar + heqje.
 
-Ekzekutimi:  python eksperimente.py
-Ruhet:       rezultatet_riprodhim.csv (krahasoje me rezultatet.csv nga Kaggle;
-             ndryshojnë vetëm kohët)
 """
+import os
+import sys
+from pathlib import Path
+
+# dosja kryesore e projektit: skripti punon nga çdo dosje (p.sh. python algoritmet/kerkimi.py)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
 import csv
 import time
 import numpy as np
@@ -39,12 +45,12 @@ def main():
         rreshta.append(("E2", emri, 120, int(k.sum())) + r)
         print(rreshta[-1])
 
-    with open("rezultatet_riprodhim.csv", "w", newline="") as f:
+    with open("rezultatet/rezultatet_riprodhim.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["eksperimenti", "familjet", "max_err", "kandidate", "anije", "mse",
                     "e_vlefshme", "koha_lakmitare_s", "koha_pastrim_s"])
         w.writerows(rreshta)
-    print("U ruajt rezultatet_riprodhim.csv")
+    print("U ruajt rezultatet/rezultatet_riprodhim.csv")
 
 
 if __name__ == "__main__":

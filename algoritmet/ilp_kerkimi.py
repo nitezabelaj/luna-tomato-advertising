@@ -1,7 +1,7 @@
 """ILP (set cover i pjesshëm me kapacitet) me HiGHS përmes scipy.optimize.milp.
 
-Ekzekutimi:  python ilp_kerkimi.py [E] [K] [koha_s] [dalja]
-             p.sh.  python ilp_kerkimi.py 120 33 300
+Ekzekutimi:  python algoritmet/ilp_kerkimi.py [E] [K] [koha_s] [dalja]
+             p.sh.  python algoritmet/ilp_kerkimi.py 120 33 300
   E      gabime të lejuara (pika "1" të pambuluara), parazgjedhur 120
   K      kufi i sipërm për numrin e anijeve (ndihmon zgjidhësin), parazgjedhur 33
   koha   kufiri i kohës për HiGHS në sekonda, parazgjedhur 300
@@ -18,6 +18,13 @@ Kërkon rreth 1–1.5 GB RAM.
 """
 import os
 import sys
+from pathlib import Path
+
+# dosja kryesore e projektit: skripti punon nga çdo dosje (p.sh. python algoritmet/kerkimi.py)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
 import json
 import time
 import numpy as np

@@ -1,3 +1,12 @@
+import os
+import sys
+from pathlib import Path
+
+# dosja kryesore e projektit: skripti punon nga çdo dosje (p.sh. python algoritmet/kerkimi.py)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
 import numpy as np
 from esa_code.lta_udp import udp
 

@@ -1,9 +1,17 @@
 """Lakmitar + heqje e anijeve të tepërta -> 34 anije (MSE 0.0443).
 
-Ekzekutimi:  python kerkimi.py
-Ruhet:       solutions/kerkimi_x.npy dhe kerkimi.png
+Ekzekutimi:  python algoritmet/kerkimi.py
+Ruhet:       solutions/kerkimi_x.npy dhe figurat/kerkimi.png
 """
 import os
+import sys
+from pathlib import Path
+
+# dosja kryesore e projektit: skripti punon nga çdo dosje (p.sh. python algoritmet/kerkimi.py)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
 import numpy as np
 import matplotlib.pyplot as plt
 from esa_code.lta_udp import udp
@@ -40,8 +48,8 @@ def main():
     a2.plot(kd.T, rec)
     a2.set_title(f"I rindërtuar | anije {n_ships} | MSE {mse:.4f}")
     plt.tight_layout()
-    plt.savefig("kerkimi.png", dpi=120)
-    print("U ruajt kerkimi.png dhe solutions/kerkimi_x.npy")
+    plt.savefig("figurat/kerkimi.png", dpi=120)
+    print("U ruajt figurat/kerkimi.png dhe solutions/kerkimi_x.npy")
 
 
 if __name__ == "__main__":

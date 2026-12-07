@@ -4,5 +4,5 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 # rezultate te perkohshme qe krijohen gjate ekzekutimit
-rezultatet_riprodhim.csv
+rezultatet/rezultatet_riprodhim.csv
 solutions/ilp_x_riprodhim*

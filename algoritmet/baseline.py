@@ -1,4 +1,12 @@
 import os
+import sys
+from pathlib import Path
+
+# dosja kryesore e projektit: skripti punon nga çdo dosje (p.sh. python algoritmet/kerkimi.py)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
 import numpy as np
 import matplotlib.pyplot as plt
 from esa_code.lta_udp import udp
@@ -84,5 +92,5 @@ a1.set_title("Sinjali i synuar")
 a2.plot(T, rec)
 a2.set_title(f"I rindertuar | anije {n_ships} | MSE {mse:.4f}")
 plt.tight_layout()
-plt.savefig("baseline.png", dpi=120)
-print("U ruajt baseline.png")
+plt.savefig("figurat/baseline.png", dpi=120)
+print("U ruajt figurat/baseline.png")

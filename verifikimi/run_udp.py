@@ -1,3 +1,13 @@
+import os
+import sys
+from pathlib import Path
+
+# dosja kryesore e projektit: skripti punon nga çdo dosje (p.sh. python algoritmet/kerkimi.py)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+import time
 import numpy as np
 from esa_code.lta_udp import udp
 
@@ -17,7 +27,6 @@ print("MSE:", mse, "| kufiri i lejuar:", udp.mse_thresh)
 
 
 udp.plot_signal(x)
-import time
 t0 = time.time()
 udp.fitness(x)
 print("Koha për një fitness:", round(time.time() - t0, 3), "sekonda")
