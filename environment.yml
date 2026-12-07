@@ -5,5 +5,5 @@ dependencies:
   - python=3.12
   - heyoka.py
   - numpy
+  - scipy>=1.9
   - matplotlib
-  - pygmo

@@ -3,4 +3,6 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.idea/
+# rezultate te perkohshme qe krijohen gjate ekzekutimit
+rezultatet_riprodhim.csv
+solutions/ilp_x_riprodhim*
