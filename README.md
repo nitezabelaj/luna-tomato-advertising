@@ -190,7 +190,8 @@ Të gjitha familjet (74.611 kandidatë); ndryshon vetëm numri i gabimeve të le
 | **120** | **34** | **0.0443** | 3.6 s |
 | 135 | 33 | 0.0498 | 3.5 s |
 
-ESA lejon 135, dhe me 135 greedy jep 33 anije. Ne zgjodhëm 120 për të pasur një hapësirë sigurie nën 0.05. Te ILP-ja e provuam edhe me 135, por nuk doli më pak se 31 anije, pra kufizimi vjen nga bashkësia e kandidatëve, jo nga toleranca
+ESA lejon deri në 135 gabime, dhe me 135 algoritmi greedy jep 33 anije. Ne zgjodhëm 120 për të pasur një hapësirë sigurie nën 0.05. Te ILP-ja e provuam edhe me 135, por nuk doli më pak se 31 anije, pra kufizimi vjen nga bashkësia e kandidatëve, jo nga toleranca.
+
 ![Toleranca kundrejt numrit të anijeve](figurat/fig4_toleranca.png)
 
 ### 5.3 Eksperimenti E2 - ndikimi i familjes
