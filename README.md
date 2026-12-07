@@ -1,6 +1,7 @@
 # Algorithmic Design and Analysis for Occultation-Based Signal Broadcasting (ESA SpOC 4)
-# Luna Tomato Advertising — zgjedhja e flotës minimale të anijeve hapësinore për të transmetuar një mesazh Morse
-Projekt semestral për lëndën Dizajni dhe Analiza e Algoritmeve (DAA), i bazuar në sfidën e Advanced Concepts Team (ACT) të ESA-s SpOC 4, Challenge 3 — Luna Tomato Advertising.
+# Luna Tomato Advertising - zgjedhja e flotës minimale të anijeve hapësinore për të transmetuar një mesazh Morse
+
+Projekt semestral për lëndën Dizajni dhe Analiza e Algoritmeve (DAA), i bazuar në sfidën e Advanced Concepts Team (ACT) të ESA-s SpOC 4, Challenge 3 - Luna Tomato Advertising.
 Çdo herë që një anije kalon para Hënës (nga këndvështrimi i Tokës), ajo errëson një pjesë të dritës dhe krijon një "dritare" okultimi. Detyra është të zgjidhen orbita dhe faza për një flotë anijesh të tilla, ashtu që dritaret e tyre së bashku të rindërtojnë sinjalin Morse të mesazhit " Tomatoes for sale ", me sa më pak anije, duke mbajtur gabimin mesatar katror (MSE) nën 0.05.
 
 ## Rezultati në një shikim
@@ -9,7 +10,7 @@ Projekt semestral për lëndën Dizajni dhe Analiza e Algoritmeve (DAA), i bazua
 |---|---:|---:|---|
 | Zgjidhje e rastësishme (`run_udp.py`, seed 42) | 1934 | 0.5351 | e pavlefshme |
 | Baseline: një anije DRO për çdo pllakë 10-pikëshe | 126 | 0.0000 | e vlefshme |
-| Lakmitar (greedy) + heqje e anijeve të tepërta | 34 | 0.0443 | e vlefshme |
+| Greedy + heqje e anijeve të tepërta | 34 | 0.0443 | e vlefshme |
 | ILP (HiGHS, 300 s), ekzekutimi i parë në Kaggle | 32 | 0.0428 | e vlefshme (vlerësuar me `udp.fitness` në Kaggle; skedari nuk u ruajt) |
 | **ILP (HiGHS, 300 s), zgjidhja e ruajtur** | **31** | **0.0443** | **e vlefshme; `solutions/ilp_x.npy`, kontrollohet me `python verifikimi/verifiko.py`** |
 | Kufiri i poshtëm (relaksimi LP / HiGHS) | ≥ 29 | — | vlen vetëm brenda kandidatëve (shih [§7](#7-kufizime-dhe-vërejtje-të-ndershme)) |
@@ -27,14 +28,14 @@ Nga baseline-i (126) te zgjidhja e ruajtur ILP (**31 anije**) flota zvogëlohet 
 4. [Analiza e kompleksitetit](#4-analiza-e-kompleksitetit)
 5. [Rezultatet](#5-rezultatet)
 6. [Verifikimi dhe riprodhueshmëria](#6-verifikimi-dhe-riprodhueshmëria)
-7. [Kufizime dhe vërejtje të ndershme](#7-kufizime-dhe-vërejtje-të-ndershme)
+7. [Kufizime dhe vërejtje](#7-kufizime-dhe-vërejtje)
 8. [Struktura e projektit](#8-struktura-e-projektit)
 9. [Përfundimi](#9-përfundimi)
 10. [Burime](#10-burime)
 
 ## Si ta ekzekutoni
 
-Kodi zyrtar i ESA-s (`esa_code/lta_udp.py`) importon `heyoka`. Në **Windows** `pip install heyoka` dështon (kërkon kompilator), prandaj përdoret `conda`; në **Linux / Kaggle** `pip install heyoka` funksionon.
+Kodi zyrtar i ESA-s (`esa_code/lta_udp.py`) importon `heyoka`. Në **Windows** `pip install heyoka` dështon, prandaj përdoret `conda`; në **Linux / Kaggle** `pip install heyoka` funksionon.
 
 ```bash
 conda env create -f environment.yml      # krijon mjedisin "luna" (python 3.12, heyoka, numpy, scipy, matplotlib)
@@ -45,15 +46,15 @@ python verifikimi/kontrolli_atributeve.py   # kontrollon atributet e UDP-së me 
 python verifikimi/verifiko.py               # vlerëson me udp.fitness çdo zgjidhje në solutions/ (126 / 34 / 31)
 python verifikimi/run_udp.py                # provë e parë: zgjidhje e rastësishme + koha e një fitness-i
 python algoritmet/baseline.py               # baseline me pllaka DRO        -> 126 anije
-python algoritmet/kerkimi.py                # lakmitar + heqje              -> 34 anije
+python algoritmet/kerkimi.py                # greedy + heqje                -> 34 anije
 python algoritmet/eksperimente.py           # eksperimentet E1/E2           -> rezultatet/rezultatet_riprodhim.csv
 python algoritmet/ilp_kerkimi.py 120 33 300 # ILP: tolerancë 120, kufi 33 anije, 300 s  (rreth 1–1.5 GB RAM)
                                             #   -> solutions/ilp_x_riprodhim.npy (nuk e mbishkruan ilp_x.npy)
 ```
 
-Komandat ekzekutohen nga dosja kryesore e projektit (ku është README.md); çdo skript e gjen vetë dosjen kryesore, pra punon edhe nëse thirret nga një dosje tjetër.
+Komandat ekzekutohen nga dosja kryesore e projektit,çdo skript e gjen vetë dosjen kryesore, pra punon edhe nëse thirret nga një dosje tjetër.
 
-**Optimizimi i rëndë (kandidatët, eksperimentet, ILP) u ekzekutua në Kaggle**, sipas udhëzimit të profesorit; kompjuteri lokal përdoret për zhvillim dhe verifikim. Në një notebook Kaggle (me internet të aktivizuar) hapat janë: `pip install heyoka`, `git clone` i këtij repo-je, pastaj komandat e mësipërme. Kujdes: sesionet e Kaggle fshijnë skedarët kur mbyllen — ruani daljet me *Quick Save* dhe shkarkojini përpara se të mbyllni sesionin.
+**Optimizimi i rëndë (kandidatët, eksperimentet, ILP) u ekzekutua në Kaggle**, sipas udhëzimit të profesorit; kompjuteri lokal përdoret për zhvillim dhe verifikim. Në një notebook Kaggle (me internet të aktivizuar) hapat janë: `pip install heyoka`, `git clone` i këtij repo-je, pastaj komandat e mësipërme. Sesionet e Kaggle fshijnë skedarët kur mbyllen - ruani daljet me *Quick Save* dhe shkarkojini përpara se të mbyllni sesionin.
 
 ## 1. Përshkrimi i problemit
 
@@ -85,22 +86,26 @@ Një **anije** është një çift `(o, φ)`: orbita `o` dhe faza `φ`. Dritaret 
 
 Sinjali i rindërtuar dhe gabimi:
 
-$$r = \mathrm{clip}\Big(\sum_{k \in \text{anije}} m_k,\ 0,\ 1\Big), \qquad \mathrm{MSE} = \frac{1}{S}\sum_{t=1}^{S}\,(r_t - y_t)^2$$
+```math
+r = \mathrm{clip}\Big(\sum_{k \in \text{anije}} m_k,~0,~1\Big), \qquad \mathrm{MSE} = \frac{1}{S}\sum_{t=1}^{S}(r_t - y_t)^2
+```
 
 ku `m_k ∈ {0,1}^S` është maska e dritareve të anijes `k`. Dritaret që mbivendosen nuk penalizohen (shuma pritet në 1).
 
 **Kandidatët pa pika false.** Një çift `(o, φ)` quhet *kandidat* nëse maska e tij nuk bie asnjëherë mbi një mostër ku `y = 0` (zero pika false) dhe mbulon të paktën 15 mostra me `y = 1`. Atëherë MSE zvogëlohet në `(mostra të pambuluara) / S`, dhe problemi bëhet **problem mbulimi**. Me `C` bashkësinë e kandidatëve, `P` pikat e synuara (`|P| = 1260`), `y_c ∈ {0,1}` zgjedhjen e kandidatit `c`, `s_p` gabimin në pikën `p` dhe `E` tolerancën:
 
-$$\min \sum_{c \in C} y_c \quad \text{me kushtet} \quad \sum_{c \ni p} y_c + s_p \ge 1 \;\; (\forall p \in P), \qquad \sum_{p \in P} s_p \le E, \qquad \sum_{c \in o} y_c \le 5 \;\; (\forall o)$$
+```math
+\min \sum_{c \in C} y_c \quad \text{me kushtet} \quad \sum_{c \ni p} y_c + s_p \ge 1 \quad (\forall p \in P), \qquad \sum_{p \in P} s_p \le E, \qquad \sum_{c \in o} y_c \le 5 \quad (\forall o)
+```
 
-Ky është një **set cover i pjesshëm me kapacitet** (kufiri 5 anije/orbitë). Set cover i përgjithshëm është NP-i plotë (Karp, 1972); për këtë instancë konkrete nuk kemi dhënë provë formale të vështirësisë, prandaj e trajtojmë me një heuristikë lakmitare dhe me ILP.
+Ky është një **set cover i pjesshëm me kapacitet** (kufiri 5 anije/orbitë). Set cover i përgjithshëm është NP-i plotë (Karp, 1972); për këtë instancë konkrete nuk kemi dhënë provë formale të vështirësisë, prandaj e trajtojmë me një heuristikë greedy dhe me ILP.
 
 ```mermaid
 flowchart LR
     A["Mesazhi<br/>' Tomatoes for sale '"] --> B["Sinjali Morse i synuar<br/>2710 mostra, 1260 njësh"]
     B --> C["126 pllaka<br/>10-pikëshe"]
     C --> D["Kandidatët (orbitë, fazë)<br/>zero pika false: 74.611"]
-    D --> E1["Lakmitar + heqje<br/>e tepërtave: 34 anije"]
+    D --> E1["Greedy + heqje<br/>e tepërtave: 34 anije"]
     D --> E2["ILP me HiGHS:<br/>31 anije, LB 29"]
     E1 --> F["udp.fitness<br/>vlerësimi zyrtar ESA"]
     E2 --> F
@@ -108,15 +113,15 @@ flowchart LR
 
 ## 3. Algoritmet
 
-### 3.1 Baseline i rastësishëm — `run_udp.py`
+### 3.1 Baseline i rastësishëm - `run_udp.py`
 Një `x` i tërhequr uniformisht nga kufijtë (seed 42) jep **1934 anije dhe MSE = 0.535**: i pavlefshëm. Shërben vetëm si pikë reference dhe për të matur kohën e një `fitness`-i.
 
-### 3.2 Baseline me pllaka DRO — `baseline.py`
-Çdo puls ndahet në pllaka 10-pikëshe (126 gjithsej). Për çdo pllakë gjenden orbitat DRO që, me një fazë të përshtatshme, vendosin dritaren pikërisht mbi të pa prekur asnjë mostër "0". Pllakat caktohen sipas parimit *më e kufizuara e para* (ato me më pak orbita të mundshme), duke respektuar 5 anije/orbitë. Rezultat: **126 anije, MSE = 0** — një anije për pllakë, pra pa kursim.
+### 3.2 Baseline me pllaka DRO - `baseline.py`
+Çdo puls ndahet në pllaka 10-pikëshe (126 gjithsej). Për çdo pllakë gjenden orbitat DRO që, me një fazë të përshtatshme, vendosin dritaren pikërisht mbi të pa prekur asnjë mostër "0". Pllakat caktohen sipas parimit *më e kufizuara e para* (ato me më pak orbita të mundshme), duke respektuar 5 anije/orbitë. Rezultat: **126 anije, MSE = 0** - një anije për pllakë, pra pa kursim.
 
 ![Baseline me 126 anije](figurat/fig_baseline.png)
 
-### 3.3 Gjenerimi i kandidatëve — `kandidatet.py`
+### 3.3 Gjenerimi i kandidatëve - `kandidatet.py`
 Për çdo orbitë dhe çdo pllakë llogaritet faza që e vendos dritaren 1 në qendër të pllakës; për Lyapunov/Axial llogariten edhe fazat që e vendosin dritaren 2 aty (deri në 7 vlera për pllakë, sepse në kodin zyrtar faza hyn në qendrën e dritares 2 pa pjesëtim me `2π`). Mbahen vetëm kandidatët me **zero pika false** dhe mbulim ≥ 15 pika. Maskat ruhen të paketuara me `np.packbits`.
 
 | Familja | Kandidatë | Orbita me kandidat |
@@ -126,12 +131,12 @@ Për çdo orbitë dhe çdo pllakë llogaritet faza që e vendos dritaren 1 në q
 | Axial | 19.763 | 300 nga 300 |
 | **Gjithsej** | **74.611** | **642 nga 779** |
 
-Një kandidat mbulon 15–50 pika (mediana 20). Çdo pikë e synuar mbulohet nga të paktën 339 kandidatë (mediana 1326), pra asnjë pikë nuk mbetet pa mundësi mbulimi.
+Një kandidat mbulon 15-50 pika (mediana 20). Çdo pikë e synuar mbulohet nga të paktën 339 kandidatë (mediana 1326), pra asnjë pikë nuk mbetet pa mundësi mbulimi.
 
-### 3.4 Lakmitar + heqje e anijeve të tepërta — `kerkimi.py`, `kandidatet.py`
+### 3.4 Greedy + heqje e anijeve të tepërta - `kerkimi.py`, `kandidatet.py`
 
 ```text
-LAKMITAR(C, stop_err):                      HEQJE(S, max_err):
+GREEDY(C, stop_err):                        HEQJE(S, max_err):
     U ← pikat e synuara të pambuluara           përsërit
     S ← ∅                                           për c ∈ S, nga ai me më pak pika "unike":
     përsa |U| > stop_err:                               nëse gabimet(S \ {c}) ≤ max_err:
@@ -141,9 +146,9 @@ LAKMITAR(C, stop_err):                      HEQJE(S, max_err):
         S ← S ∪ {c};  U ← U \ c
 ```
 
-Lakmitari ndalon pak para tolerancës (`stop_err = max_err − 20`) dhe faza e heqjes e çon numrin e gabimeve deri te kufiri. Me `max_err = 120` (MSE 0.0443, me hapësirë sigurie 0.0057 nën kufirin 0.05) del **zgjidhja me 34 anije: 3 DRO + 31 Lyapunov**.
+Algoritmi greedy ndalon pak para tolerancës (`stop_err = max_err − 20`) dhe faza e heqjes e çon numrin e gabimeve deri te kufiri. Me `max_err = 120` (MSE 0.0443, me hapësirë sigurie 0.0057 nën kufirin 0.05) del **zgjidhja me 34 anije: 3 DRO + 31 Lyapunov**.
 
-### 3.5 ILP — `ilp_kerkimi.py`
+### 3.5 ILP - `ilp_kerkimi.py`
 Modeli i §2 zgjidhet me `scipy.optimize.milp` (zgjidhësi HiGHS): 74.611 variabla binare `y_c`, 1260 variabla `s_p` (të vazhdueshme, sepse për `y` të plotë ato dalin 0/1 vetvetiu), 1260 kushte mbulimi, 1 kusht toleranca (E = 120) dhe 642 kushte kapaciteti. Kufiri opsional `Σ y ≤ K` (K = 33) ndihmon zgjidhësin ta mbajë kërkimin brenda zonës së interesit. Zgjidhja kontrollohet gjithmonë me `udp.fitness` dhe ruhet si vektor `x` dhe si çifte `[orbita, faza]`.
 
 Relaksimi linear (pa kushtin e plotësisë) jep **28.194**, pra çdo zgjidhje e plotë ka **të paktën 29 anije** brenda kësaj bashkësie kandidatësh. Pas 300 s HiGHS jep status *time limit* (jo optimalitet i provuar), me kufi të poshtëm 29.0.
@@ -157,28 +162,28 @@ Shënime: `S = 2710` mostra, `C = 74.611` kandidatë, `k` numri i anijeve të zg
 | Hapi | Kompleksiteti kohor | Në praktikë |
 |---|---|---|
 | Gjenerimi i kandidatëve | `O(Φ·S)`, me `Φ ≤ 188·126 + 591·1008 ≈ 6.2·10⁵` çifte (orbitë, fazë) → ≈ 1.7·10⁹ veprime elementare | ≈ 77 s (2 vCPU, numpy) |
-| Lakmitar | `O(k·C·⌈S/8⌉)` ≈ 2.5·10⁷ për iteracion | ≈ 1 – 6 s (varësisht nga makina) |
+| Greedy | `O(k·C·⌈S/8⌉)` ≈ 2.5·10⁷ për iteracion | ≈ 1 – 6 s (varësisht nga makina) |
 | Heqja e tepërtave | `O(k²·S)` në rastin më të keq (≤ k kalime, secili provon ≤ k heqje) | < 0.1 s |
 | ILP: relaksimi LP | polinomial | ≈ 18 – 19 s |
 | ILP: dega-dhe-kufiri (B&B) | eksponencial në rastin më të keq (set cover është NP-i plotë) | i kufizuar në 300 s |
 
 **Hapësira.** Maskat e paketuara zënë `C·339 B ≈ 25 MB` (kundrejt ≈ 202 MB si matricë boolean e pa-paketuar); matrica e mbulimit të ILP-së është e rrallë, me **1.73 milionë** elemente jo-zero (nga `1260 × 74.611 ≈ 94·10⁶` të mundshme). Kushtet e kapacitetit shtojnë vetëm 642 rreshta (një për orbitë me kandidat).
 
-**Garancia e përafrimit.** Për set cover klasik, lakmitari është brenda faktorit `H(d) = 1 + 1/2 + … + 1/d` nga optimumi, ku `d` është madhësia maksimale e një grupi; këtu `d = 50`, pra `H(50) ≈ 4.5`. Kjo garanci **nuk zbatohet zyrtarisht** këtu, sepse kemi kapacitet 5/orbitë dhe tolerancë gabimi. Empirikisht, krahasuar me kufirin e poshtëm 29, lakmitari del ≤ 34/29 ≈ 1.17 dhe ILP-ja ≤ 32/29 ≈ 1.10 (≤ 31/29 ≈ 1.07 në ekzekutimin e dytë) (kufi sipër mbi raportin ndaj optimumit brenda kandidatëve, jo vetë raporti).
+**Garancia e përafrimit.** Për set cover klasik, algoritmi greedy është brenda faktorit `H(d) = 1 + 1/2 + … + 1/d` nga optimumi, ku `d` është madhësia maksimale e një grupi; këtu `d = 50`, pra `H(50) ≈ 4.5`. Kjo garanci **nuk zbatohet zyrtarisht** këtu, sepse kemi kapacitet 5/orbitë dhe tolerancë gabimi. Empirikisht, krahasuar me kufirin e poshtëm 29, greedy del ≤ 34/29 ≈ 1.17 dhe ILP-ja ≤ 31/29 ≈ 1.07 (≤ 32/29 ≈ 1.10 në ekzekutimin e parë në Kaggle) (kufi sipër mbi raportin ndaj optimumit brenda kandidatëve, jo vetë raporti).
 
 ## 5. Rezultatet
 
-### 5.1 Zgjidhja lakmitare me 34 anije
+### 5.1 Zgjidhja greedy me 34 anije
 
-Dritaret e anijeve të zgjidhjes lakmitare. Çdo rresht është një anije; rrjeta gri tregon ku sinjali i synuar është 1. Çdo dritare bie brenda një pulsi (zero pika false):
+Dritaret e anijeve të zgjidhjes greedy. Çdo rresht është një anije; rrjeta gri tregon ku sinjali i synuar është 1. Çdo dritare bie brenda një pulsi (zero pika false):
 
 ![Dritaret e 34 anijeve](figurat/fig2_anijet.png)
 
-### 5.2 Eksperimenti E1 — ndikimi i tolerancës
+### 5.2 Eksperimenti E1 - ndikimi i tolerancës
 
 Të gjitha familjet (74.611 kandidatë); ndryshon vetëm numri i gabimeve të lejuara `max_err`:
 
-| `max_err` | Anije | MSE | Koha lakmitar (Kaggle) |
+| `max_err` | Anije | MSE | Koha greedy (Kaggle) |
 |---:|---:|---:|---:|
 | 0 | 57 | 0.0000 | 5.6 s |
 | 60 | 40 | 0.0199 | 4.2 s |
@@ -189,9 +194,9 @@ ESA lejon deri në 135 gabime, por `max_err = 135` lë vetëm 0.0002 hapësirë 
 
 ![Toleranca kundrejt numrit të anijeve](figurat/fig4_toleranca.png)
 
-### 5.3 Eksperimenti E2 — ndikimi i familjes
+### 5.3 Eksperimenti E2 - ndikimi i familjes
 
-`max_err = 120`; lakmitari me kandidatë vetëm nga familja e treguar:
+`max_err = 120`; algoritmi greedy me kandidatë vetëm nga familja e treguar:
 
 | Familjet | Kandidatë | Anije | MSE |
 |---|---:|---:|---:|
@@ -201,7 +206,7 @@ ESA lejon deri në 135 gabime, por `max_err = 135` lë vetëm 0.0002 hapësirë 
 | DRO + Lyapunov | 54.848 | 34 | 0.0443 |
 | DRO + Lyapunov + Axial | 74.611 | 34 | 0.0443 |
 
-Lyapunov është familja më e fortë më vete (36). Shtimi i Axial nuk e përmirëson lakmitarin (34 = 34, zgjidhja ka 0 anije Axial), por ILP-ja përdor 2 anije Axial në zgjidhjen me 31 anije, pra lakmitari e humb disa kombinime. Nuk e kemi analizuar pse Axial funksionon më keq vetëm.
+Lyapunov është familja më e fortë më vete (36). Shtimi i Axial nuk e përmirëson algoritmin greedy (34 = 34, zgjidhja ka 0 anije Axial), por ILP-ja përdor 2 anije Axial në zgjidhjen me 31 anije, pra algoritmi greedy e humb disa kombinime. Nuk e kemi analizuar pse Axial funksionon më keq vetëm.
 
 ![Anije sipas familjes](figurat/fig5_familjet.png)
 
@@ -239,14 +244,14 @@ HiGHS nuk është deterministik ndërmjet makinave dhe numrit të fijeve, pranda
 
 `python verifikimi/verifiko.py` i vlerëson të gjitha zgjidhjet në `solutions/`. Në mjedisin Linux `heyoka` nuk ishte i instaluar, prandaj kodi zyrtar u ngarkua duke zëvendësuar vetëm metodën `_create_ta` (që kthen `TU` dhe `LU`, të llogaritura nga të njëjtat konstante); `fitness`, matrica e okultimit dhe dritaret mbeten të pandryshuara dhe nuk përdorin integruesin. Vlerat e kontrolluara (27.8511 ditë, 2710 mostra, 1260 njësha, 126 / 0.0 dhe 34 / 0.04428 për dy zgjidhjet e ruajtura) përputhen me ato të laptopit dhe të Kaggle.
 
-## 7. Kufizime dhe vërejtje të ndershme
+## 7. Kufizime dhe vërejtje
 
 - **32, 31 dhe 34 nuk janë minimume të provuara.** Kufiri i poshtëm 29 vlen **vetëm brenda bashkësisë së kandidatëve** (zero pika false, mbulim ≥ 15 pika, faza të drejtuara në qendër të pllakave) dhe për `E = 120`. Kandidatë me disa pika false ose faza të tjera nuk janë shqyrtuar (toleranca 135 u provua vetëm në ekzekutimin 4 të §5.4); optimumi i vërtetë mund të jetë nën 29. Nuk pretendojmë optimalitet global.
-- **Formula e dritares së dytë (Lyapunov/Axial).** Në kodin zyrtar qendra e saj është `(φ + π) / f₂`; në README-n e sfidës thuhet *"The first occultation occurs at t=0 and subsequent occultations occur at t=π"* (fjali e papërfunduar). Ne e marrim kodin si të vërtetën, sepse është ai që vlerëson `udp.fitness`. 31 nga 34 anijet lakmitare dhe 30 nga 31 të zgjidhjes ILP të ruajtur janë Lyapunov/Axial, pra varen nga kjo formulë; zgjidhja vetëm-DRO (57 anije, E2) nuk varet. Nëse platforma e vlerësimit përdor formulë tjetër, këto zgjidhje duhen rivlerësuar.
+- **Formula e dritares së dytë (Lyapunov/Axial).** Në kodin zyrtar qendra e saj është `(φ + π) / f₂`; në README-n e sfidës thuhet *"The first occultation occurs at t=0 and subsequent occultations occur at t=π"*. Ne e marrim kodin si të vërtetën, sepse është ai që vlerëson `udp.fitness`. 31 nga 34 anijet e zgjidhjes greedy dhe 30 nga 31 të zgjidhjes ILP të ruajtur janë Lyapunov/Axial, pra varen nga kjo formulë; zgjidhja vetëm-DRO (57 anije, E2) nuk varet. Nëse platforma e vlerësimit përdor formulë tjetër, këto zgjidhje duhen rivlerësuar.
 - **Dorëzimi zyrtar.** Nuk është bërë asnjë dorëzim në platformën e ESA-s; vlerësimi është lokal me kodin zyrtar `udp.fitness`.
 - **Hapësira e fazave.** Fazat kandidate janë vetëm ato që vendosin një dritare saktësisht në qendër të një pllake; dritare pak të zhvendosura, që mund të mbulonin më shumë, nuk janë provuar.
-- **ILP me kohë të kufizuar.** Të tria ekzekutimet ndaluan te kufiri i kohës (300 s, 300 s, 600 s) pa provë optimaliteti, dhe rezultati varet nga makina.
-- **Metoda evolucionare.** Nuk kemi provuar GA/DE (p.sh. me `pygmo`); do të ishte një krahasim i dobishëm me lakmitarin dhe ILP-në.
+- **ILP me kohë të kufizuar.** Të katër ekzekutimet ndaluan te kufiri i kohës (300 s, 300 s, 600 s, 400 s) pa provë optimaliteti, dhe rezultati varet nga makina.
+- **Metoda evolucionare.** Nuk kemi provuar GA/DE (p.sh. me `pygmo`); do të ishte një krahasim i dobishëm me algoritmin greedy dhe ILP-në.
 
 ## 8. Struktura e projektit
 
@@ -259,9 +264,9 @@ luna-tomato-advertising/
 │   └── lta_udp.py                # kodi zyrtar i ESA (UDP celestial_morse_code), i pandryshuar
 ├── data/spoc4/cmc/               # db_dro.txt, db_lyap.txt, db_axial.txt (baza e orbitave)
 ├── algoritmet/
-│   ├── kandidatet.py             # biblioteka: pllakat, kandidatët, lakmitari, heqja e tepërtave
+│   ├── kandidatet.py             # biblioteka: pllakat, kandidatët, greedy, heqja e tepërtave
 │   ├── baseline.py               # baseline me pllaka DRO (126 anije)
-│   ├── kerkimi.py                # lakmitar + heqje (34 anije)
+│   ├── kerkimi.py                # greedy + heqje (34 anije)
 │   ├── ilp_kerkimi.py            # ILP me HiGHS (31 anije, LB 29; 32 në ekzekutimin e parë në Kaggle)
 │   └── eksperimente.py           # eksperimentet E1/E2
 ├── verifikimi/
@@ -281,7 +286,7 @@ luna-tomato-advertising/
 
 ## 9. Përfundimi
 
-Problemi u formulua si set cover i pjesshëm me kapacitet mbi 74.611 kandidatë (orbitë, fazë) pa pika false. Nga një baseline me 126 anije, lakmitari me heqje të tepërtave e uli flotën në **34**, dhe ILP-ja me HiGHS në **31** (MSE 0.0443; 32 anije në ekzekutimin e parë në Kaggle), brenda kufirit 0.05 dhe me kufi të poshtëm 29 brenda kandidatëve. Kjo është më pak se 34 anijet e vendit të 3 në renditjen zyrtare të ESA-s. Eksperimentet treguan se lejimi i më shumë gabimeve zvogëlon shpejt flotën (57 → 34 nga 0 në 120 gabime) dhe se Lyapunov është familja më e dobishme. Hapat e radhës: ekzekutime më të gjata ose të përsëritura të ILP-së në Kaggle për ta ngushtuar hendekun me 29, faza më të ndara dhe kandidatë me pak pika false për ta zgjeruar bashkësinë, dhe një krahasim me GA/DE.
+Problemi u formulua si set cover i pjesshëm me kapacitet mbi 74.611 kandidatë (orbitë, fazë) pa pika false. Nga një baseline me 126 anije, algoritmi greedy me heqje të tepërtave e uli flotën në **34**, dhe ILP-ja me HiGHS në **31** (MSE 0.0443; 32 anije në ekzekutimin e parë në Kaggle), brenda kufirit 0.05 dhe me kufi të poshtëm 29 brenda kandidatëve. Kjo është më pak se 34 anijet e vendit të 3 në renditjen zyrtare të ESA-s. Eksperimentet treguan se lejimi i më shumë gabimeve zvogëlon shpejt flotën (57 → 34 nga 0 në 120 gabime) dhe se Lyapunov është familja më e dobishme. Hapat e radhës: ekzekutime më të gjata ose të përsëritura të ILP-së në Kaggle për ta ngushtuar hendekun me 29, faza më të ndara dhe kandidatë me pak pika false për ta zgjeruar bashkësinë, dhe një krahasim me GA/DE.
 
 ## 10. Burime
 
