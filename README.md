@@ -13,7 +13,7 @@ Projekt semestral për lëndën Dizajni dhe Analiza e Algoritmeve (DAA), i bazua
 | Greedy + heqje e anijeve të tepërta | 34 | 0.0443 | e vlefshme |
 | ILP (HiGHS, 300 s), ekzekutimi i parë në Kaggle | 32 | 0.0428 | e vlefshme (vlerësuar me `udp.fitness` në Kaggle; skedari nuk u ruajt) |
 | **ILP (HiGHS, 300 s), zgjidhja e ruajtur** | **31** | **0.0443** | **e vlefshme; `solutions/ilp_x.npy`, kontrollohet me `python verifikimi/verifiko.py`** |
-| Kufiri i poshtëm (relaksimi LP / HiGHS) | ≥ 29 | — | vlen vetëm brenda kandidatëve (shih [§7](#7-kufizime-dhe-vërejtje-të-ndershme)) |
+| Kufiri i poshtëm (relaksimi LP / HiGHS) | ≥ 29 | — | vlen vetëm brenda kandidatëve.
 
 Nga baseline-i (126) te zgjidhja e ruajtur ILP (**31 anije**) flota zvogëlohet me rreth **75%**. Të gjitha zgjidhjet vlerësohen me `udp.fitness` të kodit zyrtar të ESA-s, dhe ato në `solutions/` kontrollohen me `python verifikimi/verifiko.py`. Ekzekutimi i parë i ILP-së në Kaggle gjeti 32 anije, një tjetër 31 (HiGHS nuk është deterministik, shih [§5.4](#54-ilp-32-anije-në-kaggle-31-në-ekzekutimin-e-dytë)). Asnjëra nuk është minimum i provuar: kufiri i poshtëm është 29, pra mbetet një hendek prej 2 anijesh. Për krahasim, në renditjen zyrtare të ESA-s (problemi *Tie-breaker*) vendi i 3 ka 34 anije.
 
@@ -190,8 +190,7 @@ Të gjitha familjet (74.611 kandidatë); ndryshon vetëm numri i gabimeve të le
 | **120** | **34** | **0.0443** | 3.6 s |
 | 135 | 33 | 0.0498 | 3.5 s |
 
-ESA lejon deri në 135 gabime, por `max_err = 135` lë vetëm 0.0002 hapësirë nën kufirin 0.05, ndërsa sfida këshillon ta mbajmë një hapësirë sigurie (*"keep feasibility margin"*). Prandaj rezultati kryesor përdor 120 gabime.
-
+ESA lejon 135, dhe me 135 greedy jep 33 anije. Ne zgjodhëm 120 për të pasur një hapësirë sigurie nën 0.05. Te ILP-ja e provuam edhe me 135, por nuk doli më pak se 31 anije, pra kufizimi vjen nga bashkësia e kandidatëve, jo nga toleranca
 ![Toleranca kundrejt numrit të anijeve](figurat/fig4_toleranca.png)
 
 ### 5.3 Eksperimenti E2 - ndikimi i familjes
